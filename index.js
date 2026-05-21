@@ -20,10 +20,23 @@ async function run() {
     try {
         await client.connect()
         //add database api here
-        app.post('/users', (req,res)=>{
+        const usersDB=client.db('usersDB');
+        const usersCollection = usersDB.collection('users');
+        app.post('/users', async(req,res)=>{
             const newUser=req.body;
+           const result= await usersCollection.insertOne(newUser);
             console.log("New User info: ",newUser);
-    })
+            res.send(result);
+        })
+        app.get('/users', async (req, res)=>{
+            const cursor=usersCollection.find();
+            const allUsers = await cursor.toArray();
+            console.log("All Users: ",allUsers)
+            res.send(allUsers);
+        })
+        app.delete('/delete/:id', async(req,res)=>{
+            console.log("Delete url");
+        })
         await client.db('admin').command({ping:1})
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
     }
