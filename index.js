@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 //simpleDBUser
 //pass1234
 const app =express()
@@ -31,12 +31,37 @@ async function run() {
         app.get('/users', async (req, res)=>{
             const cursor=usersCollection.find();
             const allUsers = await cursor.toArray();
-            console.log("All Users: ",allUsers)
+           // console.log("All Users: ",allUsers)
             res.send(allUsers);
         })
-        app.delete('/delete/:id', async(req,res)=>{
-            console.log("Delete url");
+         app.get('/users/:id', async(req,res)=>{
+            const id = req.params.id;
+            console.log("ID to get: ", id)
+            const query = {_id:new ObjectId(id)};
+            const result = await usersCollection.findOne(query);
+            console.log(result);
+            res.send(result);
+            //console.log("Delete url");
         })
+        app.put('/users/:id', async(req,res)=>{
+            const id = req.params.id;
+            const updatedUser=req.body;
+            
+            console.log("ID to update: ", id)
+            const query = {_id:new ObjectId(id)};
+            const result = await usersCollection.deleteOne(query);
+            res.send(result);
+            //console.log("Delete url");
+        })
+        app.delete('/users/:id', async(req,res)=>{
+            const id = req.params.id;
+            console.log("ID to delete: ", id)
+            const query = {_id:new ObjectId(id)};
+            const result = await usersCollection.deleteOne(query);
+            res.send(result);
+            //console.log("Delete url");
+        })
+        
         await client.db('admin').command({ping:1})
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
     }
